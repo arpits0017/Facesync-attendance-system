@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Employee Detail{% endblock %}
+
+{% block content %}
+<div class="employee-detail">
+    <div class="page-header">
+        <h2>{{ employee.first_name }} {{ employee.last_name }}</h2>
+        <a href="{{ url_for('employees_list') }}" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-card">
+            <h3>Personal Information</h3>
+            <table class="detail-table">
+                <tr><td>Employee ID</td><td>{{ employee.employee_id }}</td></tr>
+                <tr><td>Full Name</td><td>{{ employee.first_name }} {{ employee.last_name }}</td></tr>
+                <tr><td>Email</td><td>{{ employee.email }}</td></tr>
+                <tr><td>Phone</td><td>{{ employee.phone or '-' }}</td></tr>
+                <tr><td>Gender</td><td>{{ employee.gender }}</td></tr>
+                <tr><td>Date of Birth</td><td>{{ employee.date_of_birth or '-' }}</td></tr>
+                <tr><td>Address</td><td>{{ employee.address or '-' }}</td></tr>
+            </table>
+        </div>
+
+        <div class="detail-card">
+            <h3>Work Information</h3>
+            <table class="detail-table">
+                <tr><td>Department</td><td>{{ employee.department }}</td></tr>
+                <tr><td>Designation</td><td>{{ employee.designation }}</td></tr>
+                <tr><td>Date of Joining</td><td>{{ employee.date_of_joining }}</td></tr>
+                <tr><td>Registered On</td><td>{{ employee.created_at }}</td></tr>
+            </table>
+        </div>
+
+        <div class="detail-card">
+            <h3>Attendance Summary</h3>
+            <table class="detail-table">
+                <tr><td>Total Records</td><td>{{ stats.total or 0 }}</td></tr>
+                <tr><td>Present</td><td>{{ stats.present or 0 }}</td></tr>
+                <tr><td>Late</td><td>{{ stats.late or 0 }}</td></tr>
+                <tr><td>Absent</td><td>{{ stats.absent or 0 }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Recent Attendance (Last 30 Records)</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Status</th>
+                        <th>Marked By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if records %}
+                    {% for rec in records %}
+                    <tr>
+                        <td>{{ rec.date }}</td>
+                        <td>{{ rec.time_in }}</td>
+                        <td>{{ rec.time_out or '-' }}</td>
+                        <td><span class="badge badge-{{ rec.status|lower }}">{{ rec.status }}</span></td>
+                        <td>{{ rec.marked_by }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr><td colspan="5" class="no-data">No attendance records.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

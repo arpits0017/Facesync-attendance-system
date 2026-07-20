@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Face Recognition Attendance System</h1>
+        <p>Efficient, secure, and contactless attendance management for your office</p>
+        <div class="hero-features">
+            <div class="feature-card">
+                <div class="feature-icon">&#128100;</div>
+                <h3>Employee Registration</h3>
+                <p>Register employees with face biometrics</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128247;</div>
+                <h3>Face Recognition</h3>
+                <p>Automatic attendance via face detection</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128202;</div>
+                <h3>Attendance Reports</h3>
+                <p>View and export attendance records</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128179;</div>
+                <h3>Department Wise</h3>
+                <p>Organize by departments & designations</p>
+            </div>
+        </div>
+        <div class="hero-actions">
+            {% if session.admin_logged_in %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Admin Login</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

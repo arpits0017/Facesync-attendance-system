@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Attendance Records{% endblock %}
+
+{% block content %}
+<div class="records-page">
+    <h2>Attendance Records</h2>
+
+    <div class="filter-bar">
+        <form method="GET" action="{{ url_for('attendance_records') }}">
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" name="date" value="{{ selected_date }}">
+                </div>
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select id="department" name="department">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}">{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Date</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Status</th>
+                    <th>Marked By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records %}
+                {% for rec in records %}
+                <tr>
+                    <td>{{ rec.employee_id }}</td>
+                    <td>{{ rec.first_name }} {{ rec.last_name }}</td>
+                    <td>{{ rec.department }}</td>
+                    <td>{{ rec.designation }}</td>
+                    <td>{{ rec.date }}</td>
+                    <td>{{ rec.time_in }}</td>
+                    <td>{{ rec.time_out or '-' }}</td>
+                    <td><span class="badge badge-{{ rec.status|lower }}">{{ rec.status }}</span></td>
+                    <td>{{ rec.marked_by }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="9" class="no-data">No records found for selected date.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

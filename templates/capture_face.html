@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Capture Face{% endblock %}
+
+{% block content %}
+<div class="form-container form-wide">
+    <h2>Capture Face - {{ employee.first_name }} {{ employee.last_name }}</h2>
+    <p style="text-align:center;color:#666;margin-bottom:20px;">Position your face clearly in the camera</p>
+
+    <div class="video-container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <div class="capture-overlay" id="captureOverlay">
+            <span id="progressText">0 / 15</span>
+        </div>
+    </div>
+
+    <div class="capture-actions" style="text-align:center;margin-top:20px;">
+        <button type="button" class="btn btn-primary btn-full" id="captureBtn">Start Face Capture</button>
+        <a href="{{ url_for('employees_list') }}" class="btn btn-secondary" style="margin-top:10px;display:inline-block;">Skip</a>
+    </div>
+</div>
+
+<style>
+.video-container {
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 640px;
+    margin: 0 auto;
+    position: relative;
+}
+.video-container video {
+    width: 100%;
+    display: block;
+    transform: scaleX(-1);
+}
+.capture-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    text-align: center;
+    padding: 12px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    display: none;
+}
+</style>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const btn = document.getElementById('captureBtn');
+const overlay = document.getElementById('captureOverlay');
+const progressText = document.getElementById('progressText');
+const empId = {{ employee.id }};
+
+let stream = null;
+let capturing = false;
+
+async function startCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+    } catch (e) {
+        alert('Camera access denied. Please allow camera access in your browser.');
+    }
+}
+
+function stopCamera() {
+    if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+    }
+}
+
+btn.addEventListener('click', async function() {
+    if (capturing) return;
+    capturing = true;
+    this.disabled = true;
+    this.textContent = 'Capturing...';
+    overlay.style.display = 'block';
+
+    const total = 15;
+
+    for (let i = 0; i < total; i++) {
+        await new Promise(r => setTimeout(r, 150));
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvas.toDataURL('image/jpeg', 0.8);
+
+        try {
+            const res = await fetch('/save_face_frame/' + empId, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({image: imageData})
+            });
+            const result = await res.json();
+            progressText.textContent = (i + 1) + ' / ' + total + (result.success ? '' : ' (no face)');
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    await fetch('/finish_capture/' + empId, {method: 'POST'});
+    stopCamera();
+    overlay.textContent = 'Done! Face captured.';
+    this.textContent = 'Complete!';
+    this.style.background = '#28a745';
+    setTimeout(() => { window.location.href = "{{ url_for('employees_list') }}"; }, 1500);
+});
+
+startCamera();
+</script>
+{% endblock %}

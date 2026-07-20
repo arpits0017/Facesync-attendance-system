@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Mark Attendance</h2>
+
+    <div class="attendance-methods">
+        <div class="method-card" id="face-method">
+            <div class="method-icon">&#128065;</div>
+            <h3>Face Recognition</h3>
+            <p>Position your face clearly in the camera</p>
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+                <div class="recognition-status" id="status">Ready</div>
+            </div>
+            <form method="POST" id="attendanceForm">
+                <input type="hidden" name="method" value="face">
+                <input type="hidden" name="recognized_id" id="recognizedId">
+                <button type="button" class="btn btn-primary btn-full" id="recognizeBtn" style="margin-top:15px;">
+                    Recognize & Mark Attendance
+                </button>
+            </form>
+        </div>
+
+        <div class="method-divider"><span>OR</span></div>
+
+        <div class="method-card" id="manual-method">
+            <div class="method-icon">&#128221;</div>
+            <h3>Manual Entry</h3>
+            <p>Enter Employee ID manually</p>
+            <form method="POST" action="{{ url_for('mark_attendance') }}">
+                <input type="hidden" name="method" value="manual">
+                <div class="form-group">
+                    <input type="text" name="employee_id" placeholder="Enter Employee ID" required>
+                </div>
+                <button type="submit" class="btn btn-secondary">Mark Attendance</button>
+            </form>
+        </div>
+    </div>
+
+    {% if emp_data %}
+    <div class="attendance-result">
+        <h3>Employee Details</h3>
+        <div class="emp-card">
+            <p><strong>ID:</strong> {{ emp_data.employee_id }}</p>
+            <p><strong>Name:</strong> {{ emp_data.first_name }} {{ emp_data.last_name }}</p>
+            <p><strong>Department:</strong> {{ emp_data.department }}</p>
+            <p><strong>Designation:</strong> {{ emp_data.designation }}</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.video-container {
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 480px;
+    margin: 10px auto;
+    position: relative;
+}
+.video-container video {
+    width: 100%;
+    display: block;
+    transform: scaleX(-1);
+}
+.recognition-status {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    font-size: 1rem;
+}
+</style>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const btn = document.getElementById('recognizeBtn');
+const statusDiv = document.getElementById('status');
+const form = document.getElementById('attendanceForm');
+const recognizedInput = document.getElementById('recognizedId');
+
+let stream = null;
+
+async function startCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        statusDiv.textContent = 'Camera ready';
+    } catch (e) {
+        statusDiv.textContent = 'Camera access denied';
+    }
+}
+
+btn.addEventListener('click', async function() {
+    this.disabled = true;
+    this.textContent = 'Processing...';
+    statusDiv.textContent = 'Capturing...';
+
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+
+    try {
+        const res = await fetch('/recognize_frame', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({image: imageData})
+        });
+        const result = await res.json();
+
+        if (result.employee_id) {
+            statusDiv.textContent = 'Recognized!';
+            recognizedInput.value = result.employee_id;
+            form.submit();
+        } else {
+            statusDiv.textContent = 'Not recognized - try again';
+            this.disabled = false;
+            this.textContent = 'Recognize & Mark Attendance';
+        }
+    } catch(e) {
+        console.error(e);
+        statusDiv.textContent = 'Error - try again';
+        this.disabled = false;
+        this.textContent = 'Recognize & Mark Attendance';
+    }
+});
+
+startCamera();
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+<div class="records-page">
+    <div class="page-header">
+        <h2>Registered Employees</h2>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">+ Add Employee</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if employees %}
+                {% for emp in employees %}
+                <tr>
+                    <td>{{ emp.employee_id }}</td>
+                    <td>{{ emp.first_name }} {{ emp.last_name }}</td>
+                    <td>{{ emp.email }}</td>
+                    <td>{{ emp.department }}</td>
+                    <td>{{ emp.designation }}</td>
+                    <td>{{ emp.phone or '-' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('employee_detail', employee_id=emp.employee_id) }}" class="btn btn-sm btn-info">View</a>
+                        <a href="{{ url_for('capture_face', employee_id=emp.employee_id) }}" class="btn btn-sm btn-primary">Recapture Face</a>
+                        <form method="POST" action="{{ url_for('delete_employee', employee_id=emp.employee_id) }}" style="display:inline" onsubmit="return confirm('Delete this employee? This cannot be undone.');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="7" class="no-data">No employees registered yet.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
